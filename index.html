@@ -705,9 +705,9 @@
                                     <th class="py-3 px-3 font-semibold">No TOR</th>
                                     <th class="py-3 px-3 font-semibold">Request</th>
                                     <th class="py-3 px-3 font-semibold">No PR</th>
-                                    <th class="py-3 px-3 font-semibold">Tanggal PR</th>
+                                    <th class="py-3 px-3 font-semibold">PR Date</th>
                                     <th class="py-3 px-3 font-semibold">No PO</th>
-                                    <th class="py-3 px-3 font-semibold">Tanggal PO</th>
+                                    <th class="py-3 px-3 font-semibold">PO Date</th>
                                     <th class="py-3 px-3 font-semibold">SES/GR</th>
                                 </tr></thead>
                                 <tbody id="procurement-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
@@ -850,6 +850,23 @@
                     <div class="bg-white dark:bg-darkCard rounded-xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
                         <h2 class="text-xl font-bold">History</h2>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Audit trail of project and account changes, including who made each change and when.</p>
+                        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="history-section-filter" class="mb-1 block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Section</label>
+                                <select id="history-section-filter" onchange="renderHistory(historyItems)" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                    <option value="all">All Sections</option>
+                                    <option value="Equipment">Equipment</option>
+                                    <option value="Procurement">Procurement</option>
+                                    <option value="Package">Package</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="history-user-filter" class="mb-1 block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">User</label>
+                                <select id="history-user-filter" onchange="renderHistory(historyItems)" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                                    <option value="all">All Users</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                     <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darkCard shadow-sm">
                         <div class="overflow-x-auto">
@@ -932,7 +949,7 @@
                 <input id="procurementItemId" type="hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><label for="procurementItemType" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Type</label><select id="procurementItemType" required class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"><option>Service</option><option>Goods</option></select></div>
-                    <div><label for="procurementItemStatus" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label><select id="procurementItemStatus" required class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"><option>Request</option><option>Purchase Requisition</option><option>Purchase Order</option><option>Service Entry Sheet/Goods Receipt</option></select></div>
+                    <div><label for="procurementItemStatus" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label><select id="procurementItemStatus" required onchange="applyProcurementStatusStyle(this)" class="w-full rounded-full border-0 px-3 py-2.5 text-sm font-semibold"><option>Request</option><option>Purchase Requisition</option><option>Purchase Order</option><option>Service Entry Sheet/Goods Receipt</option></select></div>
                     <div class="sm:col-span-2"><label for="procurementItemName" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item Name</label><input id="procurementItemName" type="text" required maxlength="200" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementUnit" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Unit</label><input id="procurementUnit" type="text" maxlength="80" placeholder="e.g. ea, set, lot" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementQuantity" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Qty</label><input id="procurementQuantity" type="number" min="0.000001" step="0.000001" value="1" oninput="updateProcurementOverallValueDisplay()" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
@@ -945,9 +962,9 @@
                     <div><label for="procurementTorNo" class="block text-xs font-semibold uppercase text-slate-500 mb-1">No TOR</label><input id="procurementTorNo" maxlength="160" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementRequestDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Request Date</label><input id="procurementRequestDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementPrNo" class="block text-xs font-semibold uppercase text-slate-500 mb-1">No PR</label><input id="procurementPrNo" maxlength="160" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
-                    <div><label for="procurementPrDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tanggal PR</label><input id="procurementPrDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
+                    <div><label for="procurementPrDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">PR Date</label><input id="procurementPrDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementPoNo" class="block text-xs font-semibold uppercase text-slate-500 mb-1">No PO</label><input id="procurementPoNo" maxlength="160" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
-                    <div><label for="procurementPoDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tanggal PO</label><input id="procurementPoDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
+                    <div><label for="procurementPoDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">PO Date</label><input id="procurementPoDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div><label for="procurementSesGrDate" class="block text-xs font-semibold uppercase text-slate-500 mb-1">SES/GR Date</label><input id="procurementSesGrDate" type="date" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></div>
                     <div class="sm:col-span-2"><label for="procurementDescription" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Description</label><textarea id="procurementDescription" rows="4" maxlength="10000" class="w-full p-2.5 rounded-lg border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Describe the service or goods"></textarea></div>
                 </div>
@@ -1430,6 +1447,20 @@
             'Purchase Order',
             'Service Entry Sheet/Goods Receipt'
         ];
+        const PROCUREMENT_STATUS_CLASSES = {
+            'Request': 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
+            'Purchase Requisition': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+            'Purchase Order': 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+            'Service Entry Sheet/Goods Receipt': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300'
+        };
+
+        function applyProcurementStatusStyle(select) {
+            if (!select) return;
+            Object.values(PROCUREMENT_STATUS_CLASSES).forEach(classes => {
+                select.classList.remove(...classes.split(' '));
+            });
+            select.classList.add(...(PROCUREMENT_STATUS_CLASSES[select.value] || PROCUREMENT_STATUS_CLASSES.Request).split(' '));
+        }
         const PROCUREMENT_FILE_TYPES = [
             'Equipment Photo',
             'Authority to Commit (ATC) Form',
@@ -1594,6 +1625,7 @@
         let selectedProcurementType = 'all';
         let selectedProcurementStatus = 'all';
         let procurementPreviewObjectUrls = [];
+        let historyItems = [];
         let currentPage = 'package';
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -2846,9 +2878,11 @@
                 }
                 records[type] = result.items;
                 renderRecords(type);
+                return true;
             } catch (error) {
                 console.error(`Failed to load ${type}:`, error);
                 tbody.textContent = `Failed to load data from the spreadsheet: ${error.message}`;
+                return false;
             }
         }
 
@@ -4126,6 +4160,10 @@
 
         function filterCurrentTable() {
             const query = document.getElementById('recordSearch').value.trim().toLocaleLowerCase();
+            if (currentPage === 'history') {
+                renderHistory(historyItems);
+                return;
+            }
             if (currentPage === 'equipment') {
                 equipmentCurrentPage = 1;
                 renderRecords('equipment');
@@ -4302,9 +4340,11 @@
                 }
                 procurementItems = result.items;
                 renderProcurementItems();
+                return true;
             } catch (error) {
                 console.error('Failed to load procurement data:', error);
                 tbody.textContent = `Failed to load procurement data from the spreadsheet: ${error.message}`;
+                return false;
             }
         }
 
@@ -4691,7 +4731,9 @@
                 if (result.status !== 'success' || !Array.isArray(result.items)) {
                     throw new Error(result.message || 'The server did not return change history.');
                 }
-                renderHistory(result.items);
+                historyItems = result.items;
+                populateHistoryUserFilter(historyItems);
+                renderHistory(historyItems);
             } catch (error) {
                 console.error('Failed to load history:', error);
                 tbody.replaceChildren();
@@ -4705,21 +4747,60 @@
             }
         }
 
+        function populateHistoryUserFilter(items) {
+            const select = document.getElementById('history-user-filter');
+            const selectedValue = select.value || 'all';
+            const usersByKey = new Map();
+            items.forEach(item => {
+                const name = String(item.userName || 'Unknown user');
+                const email = String(item.userEmail || '').trim();
+                const key = email ? `email:${email.toLocaleLowerCase()}` : `name:${name.toLocaleLowerCase()}`;
+                if (!usersByKey.has(key)) usersByKey.set(key, { key, name, email });
+            });
+            const users = [...usersByKey.values()].sort((a, b) =>
+                a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) ||
+                a.email.localeCompare(b.email, undefined, { sensitivity: 'base' })
+            );
+            select.replaceChildren(new Option('All Users', 'all'));
+            users.forEach(user => {
+                select.appendChild(new Option(
+                    user.email ? `${user.name} (${user.email})` : user.name,
+                    user.key
+                ));
+            });
+            select.value = usersByKey.has(selectedValue) || selectedValue === 'all' ? selectedValue : 'all';
+        }
+
         function renderHistory(items) {
             const tbody = document.getElementById('history-table-body');
             tbody.replaceChildren();
-            if (!items.length) {
+            const selectedSection = document.getElementById('history-section-filter').value;
+            const selectedUser = document.getElementById('history-user-filter').value;
+            const query = document.getElementById('recordSearch').value.trim().toLocaleLowerCase();
+            const visibleItems = items.filter(item => {
+                const userKey = item.userEmail
+                    ? `email:${String(item.userEmail).trim().toLocaleLowerCase()}`
+                    : `name:${String(item.userName || 'Unknown user').toLocaleLowerCase()}`;
+                const searchText = [
+                    item.timestamp, item.userName, item.userEmail, item.action, item.itemType,
+                    item.itemId, item.summary, JSON.stringify(item.before || []), JSON.stringify(item.after || [])
+                ].join(' ').toLocaleLowerCase();
+                return (selectedSection === 'all' || item.itemType === selectedSection) &&
+                    (selectedUser === 'all' || userKey === selectedUser) &&
+                    (!query || searchText.includes(query));
+            });
+            if (!visibleItems.length) {
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
                 cell.colSpan = 5;
                 cell.className = 'py-6 text-center text-slate-400';
-                cell.textContent = 'No changes have been recorded yet.';
+                cell.textContent = items.length ? 'No history entries match the selected filters.' : 'No changes have been recorded yet.';
                 row.appendChild(cell);
                 tbody.appendChild(row);
                 return;
             }
 
-            items.forEach(item => {
+            visibleItems.forEach(item => {
                 const row = document.createElement('tr');
                 const before = Array.isArray(item.before) ? item.before : [];
                 const after = Array.isArray(item.after) ? item.after : [];
@@ -4730,8 +4811,7 @@
                 const cells = [
                     item.timestamp,
                     `${item.userName}${item.userEmail ? ` (${item.userEmail})` : ''}`,
-                    item.action,
-                    `${item.itemType}${item.itemId ? ` #${item.itemId}` : ''}`
+                    item.action
                 ];
                 cells.forEach(value => {
                     const cell = document.createElement('td');
@@ -4739,6 +4819,21 @@
                     cell.textContent = value;
                     row.appendChild(cell);
                 });
+                const itemCell = document.createElement('td');
+                itemCell.className = 'px-4 py-3 align-top';
+                const reference = document.createElement('button');
+                reference.type = 'button';
+                reference.className = 'text-left font-medium text-blue-600 hover:underline dark:text-accentDark';
+                reference.textContent = `${item.itemType}${item.itemId ? ` #${item.itemId}` : ''}`;
+                if (['Equipment', 'Procurement', 'Package'].includes(item.itemType) && item.itemId) {
+                    reference.title = 'Open the changed item';
+                    reference.addEventListener('click', () => openHistoryReference(item));
+                } else {
+                    reference.disabled = true;
+                    reference.className = 'cursor-default text-left text-slate-600 dark:text-slate-300';
+                }
+                itemCell.appendChild(reference);
+                row.appendChild(itemCell);
                 const changeCell = document.createElement('td');
                 changeCell.className = 'px-4 py-3 align-top';
                 const summary = document.createElement('p');
@@ -4766,7 +4861,30 @@
                 row.appendChild(changeCell);
                 tbody.appendChild(row);
             });
-            filterCurrentTable();
+        }
+
+        async function openHistoryReference(item) {
+            const pageByType = {
+                Equipment: 'equipment',
+                Procurement: 'procurement',
+                Package: 'package'
+            };
+            const page = pageByType[item.itemType];
+            if (!page) return;
+            showDashboardPage(page, null, false);
+            const loaded = page === 'procurement'
+                ? await loadProcurementItems()
+                : await loadRecords(page);
+            if (!loaded) return;
+
+            const recordSet = page === 'procurement' ? procurementItems : records[page];
+            if (!recordSet.some(record => String(record.id) === String(item.itemId))) {
+                alert(`The referenced ${item.itemType} item #${item.itemId} could not be found. Refresh the data and try again.`);
+                return;
+            }
+            if (page === 'procurement') openProcurementDetails(item.itemId);
+            else if (page === 'equipment') openEquipmentDetails(item.itemId);
+            else openPackageWorkflow(item.itemId);
         }
 
         function selectProcurementType(type) {
@@ -4840,12 +4958,6 @@
                 return;
             }
 
-            const statusClasses = {
-                'Request': 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
-                'Purchase Requisition': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-                'Purchase Order': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-                'Service Entry Sheet/Goods Receipt': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-            };
             filtered.forEach(item => {
                 const row = document.createElement('tr');
                 row.dataset.searchText = [
@@ -4880,25 +4992,10 @@
 
                 const statusCell = document.createElement('td');
                 statusCell.className = 'px-3 py-2';
-                if (canEditProjectData()) {
-                    const select = document.createElement('select');
-                    select.className = 'min-w-40 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-800';
-                    select.setAttribute('aria-label', `Status for ${item.name}`);
-                    PROCUREMENT_STATUSES.forEach(status => {
-                        const option = document.createElement('option');
-                        option.value = status;
-                        option.textContent = status === 'Service Entry Sheet/Goods Receipt' ? 'SES/GR' : status;
-                        select.appendChild(option);
-                    });
-                    select.value = item.status;
-                    select.addEventListener('change', () => updateProcurementStatus(item.id, select.value, select));
-                    statusCell.appendChild(select);
-                } else {
-                    const badge = document.createElement('span');
-                    badge.className = `inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[item.status] || ''}`;
-                    badge.textContent = item.status === 'Service Entry Sheet/Goods Receipt' ? 'SES/GR' : item.status;
-                    statusCell.appendChild(badge);
-                }
+                const badge = document.createElement('span');
+                badge.className = `inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${PROCUREMENT_STATUS_CLASSES[item.status] || PROCUREMENT_STATUS_CLASSES.Request}`;
+                badge.textContent = item.status === 'Service Entry Sheet/Goods Receipt' ? 'SES/GR' : item.status;
+                statusCell.appendChild(badge);
                 row.appendChild(statusCell);
 
                 const values = [
@@ -4978,6 +5075,7 @@
                 ['procurementSesGrDate', item, 'sesGrDate'],
                 ['procurementDescription', item, 'description']
             ].forEach(([fieldId, record, field]) => selectProcurementFieldValue(fieldId, record, field));
+            applyProcurementStatusStyle(document.getElementById('procurementItemStatus'));
             updateProcurementOverallValueDisplay();
             toggleModal('modalProcurement');
         }
@@ -5032,37 +5130,6 @@
             } finally {
                 button.disabled = false;
                 button.textContent = document.getElementById('procurementItemId').value ? 'Save Changes' : 'Save Item';
-            }
-        }
-
-        async function updateProcurementStatus(id, status, select) {
-            const item = procurementItems.find(record => String(record.id) === String(id));
-            if (!item) return;
-            const previousStatus = item.status;
-            select.disabled = true;
-            try {
-                const params = new URLSearchParams({
-                    action: 'save_procurement',
-                    token: getAuthToken(),
-                    id: String(item.id),
-                    ...Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'id' && key !== 'attachments')),
-                    status
-                });
-                const response = await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                    body: params.toString()
-                });
-                if (!response.ok) throw new Error(`The server returned HTTP ${response.status}.`);
-                const result = await response.json();
-                if (result.status !== 'success' || !result.item) throw new Error(result.message || 'The status was not saved.');
-                Object.assign(item, result.item);
-                renderProcurementItems();
-            } catch (error) {
-                console.error('Failed to update procurement status:', error);
-                select.value = previousStatus;
-                select.disabled = false;
-                alert(`Failed to update item status: ${error.message}`);
             }
         }
 
@@ -5139,9 +5206,9 @@
                 ['No TOR', item.torNo],
                 ['Request', item.requestDate],
                 ['No PR', item.prNo],
-                ['Tanggal PR', item.prDate],
+                ['PR Date', item.prDate],
                 ['No PO', item.poNo],
-                ['Tanggal PO', item.poDate],
+                ['PO Date', item.poDate],
                 ['SES/GR', item.sesGrDate],
                 ['Description', item.description]
             ];
@@ -5377,8 +5444,8 @@
             }
         }
 
-        function showDashboardPage(page, event) {
-            event.preventDefault();
+        function showDashboardPage(page, event, loadPageData = true) {
+            event?.preventDefault();
             if (['history', 'users'].includes(page) && currentUser?.accessLevel !== 'Admin') {
                 alert('Only Admin users can open this page.');
                 return;
@@ -5411,9 +5478,11 @@
             };
             document.getElementById('recordSearch').placeholder = searchPlaceholders[page] || 'Search...';
 
-            if (page === 'procurement') loadProcurementItems();
-            else if (page === 'history') loadHistory();
-            else if (page === 'users') loadUsers();
+            if (loadPageData) {
+                if (page === 'procurement') loadProcurementItems();
+                else if (page === 'history') loadHistory();
+                else if (page === 'users') loadUsers();
+            }
 
             if (window.innerWidth < 768) {
                 sidebar.classList.add('-translate-x-full');
